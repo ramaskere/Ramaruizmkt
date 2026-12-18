@@ -43,7 +43,7 @@ export function Video({ src }: { src: string }) {
 export function CasoTino() {
   return (
     <article className="ap-case">
-      <img src="/sobre-mi/rama-tino-call.jpg" alt="Rama Ruiz en una llamada con el equipo de Tino Mossu" />
+      <img src="/sobre-mi/rama-tino.jpg" alt="Rama Ruiz junto a Tino Mossu" />
       <div>
         <h3>Tino Mossu · U del Closer</h3>
         <p className="ap-case-n">

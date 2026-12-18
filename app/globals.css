@@ -2066,7 +2066,7 @@ a {
 .ap-steps h3 { font-size: 1.1rem; margin-bottom: 0.3rem; }
 .ap-steps p { color: var(--muted); font-size: 0.95rem; }
 .ap-case { display: grid; grid-template-columns: 220px 1fr; gap: 1.4rem; text-align: left; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card-bg); margin-top: 1.4rem; }
-.ap-case img { width: 100%; height: 100%; min-height: 200px; object-fit: cover; border-radius: 12px; }
+.ap-case img { width: 100%; height: 100%; min-height: 260px; max-height: 340px; object-fit: cover; object-position: center 25%; border-radius: 12px; }
 .ap-case h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .ap-case-n { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; color: var(--accent-light); line-height: 1.2; }
 .ap-case-n small { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 500; letter-spacing: 0; margin-bottom: 0.4rem; }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "../lib/whatsapp";
 import { rastreo, siguienteLanding } from "../lib/rastreo";
-
+import { Agenda, CALENDLY_SERVICIO, guardarContacto } from "../lib/calendly";
 
 type Opcion = { v: string; d?: string };
 const TIPO: Opcion[] = [
@@ -51,7 +51,8 @@ export default function Quiz() {
     if (paso === 3 && falta("duracion")) return "Elegí cuánto tiempo se queda un cliente.";
     if (paso === 4 && falta("facturacion", "ads")) return "Completá los campos para seguir.";
     if (paso === 5 && falta("inversion", "meta")) return "Completá los campos para seguir.";
-    if (paso === 6 && falta("nombre", "instagram", "whatsapp")) return "Completá tus datos para que te contacte.";
+    if (paso === 6 && falta("nombre", "email", "instagram", "whatsapp")) return "Completá tus datos para que te contacte.";
+    if (paso === 6 && !/^\S+@\S+\.\S+$/.test(r.email.trim())) return "Revisá tu email.";
     return "";
   }
 
@@ -76,6 +77,7 @@ export default function Quiz() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error();
       window.fbq?.("track", "Lead", { content_name: "aplicacion" });
+      guardarContacto(r);
       // Si no califica para el servicio, pasa a la landing de la oferta siguiente.
       if (j.nivel === "mentoria") return void (window.location.href = siguienteLanding("/mentoria"));
       if (j.nivel !== "servicio") return void (window.location.href = siguienteLanding("/guia"));
@@ -100,6 +102,16 @@ export default function Quiz() {
   );
 
   const nombre = (r.nombre || "").split(" ")[0];
+
+  if (estado === "ok" && CALENDLY_SERVICIO) {
+    return (
+      <div className="ap-quiz ap-done" ref={caja}>
+        <h2>¡Listo{nombre ? `, ${nombre}` : ""}!</h2>
+        <p>Por lo que me contaste, podemos trabajar juntos. Elegí el día y la hora de la llamada. Tus datos ya están cargados.</p>
+        <Agenda url={CALENDLY_SERVICIO} contacto={{ nombre: r.nombre, email: r.email }} oferta="servicio" />
+      </div>
+    );
+  }
 
   if (estado === "ok") {
     return (
@@ -223,6 +235,10 @@ export default function Quiz() {
           <label className="ap-field">
             Nombre
             <input maxLength={80} autoComplete="name" value={r.nombre || ""} onChange={(e) => set("nombre", e.target.value)} />
+          </label>
+          <label className="ap-field">
+            Email
+            <input type="email" maxLength={120} autoComplete="email" placeholder="Acá te llega el link de la llamada" value={r.email || ""} onChange={(e) => set("email", e.target.value)} />
           </label>
           <label className="ap-field">
             Tu Instagram

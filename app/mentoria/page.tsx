@@ -86,6 +86,7 @@ export default function MentoriaPage() {
           mensaje="Hola Rama, soy {nombre} y quiero saber de la mentoría."
           yaTexto="Ya tengo tus respuestas. Por el momento en que estás, la mentoría es lo que más te sirve. Escribime y te cuento cómo arrancamos."
           yaBoton="Quiero saber de la mentoría"
+          yaAgenda="Ya tengo tus respuestas. Por el momento en que estás, la mentoría es lo que más te sirve. Elegí un horario y lo vemos en una llamada."
         />
         <p className="ap-hint ap-center ap-down">
           ¿Preferís arrancar solo? <a href="/guia">Llevate la guía por US$1</a>.

@@ -79,6 +79,7 @@ export async function POST(req: Request) {
           ? "LANDING GUÍA US$1 · fue al pago"
           : `APLICACIÓN · ${nivel === "servicio" ? "CALIFICADO SERVICIO" : nivel === "mentoria" ? "DERIVADO A MENTORÍA" : "DERIVADO A GUÍA"}`,
       `WhatsApp: ${whatsapp}`,
+      `Email: ${txt(b.email, 120)}`,
       `Perfil: ${tipo}`,
       `Vende: ${[txt(b.productos, 120), txt(b.producto, 500)].filter(Boolean).join(". ")}`,
       `Precio: ${txt(b.precio, 40)} · Cliente se queda: ${txt(b.duracion, 30)}`,

@@ -7,17 +7,11 @@ import { Agenda, CALENDLY_MENTORIA, borrarEncuesta, guardarEncuesta, leerEncuest
 
 const SIN_VENTAS = "Todavía no vendo";
 const MOMENTO = [SIN_VENTAS, "Vendo por orgánico o recomendación", "Ya hago anuncios"];
-const FRENO = [
-  "No me llegan clientes",
-  "Me escriben, pero no compran",
-  "Los anuncios no me funcionan",
-  "Un mes vendo bien y al otro casi nada",
-  "No sé por dónde empezar",
-  "Otra cosa",
-];
+const FRENO = ["No me llegan clientes", "Los anuncios no me funcionan", "No sé por dónde empezar", "Otra cosa"];
+const VENDE = ["Mentorías o asesorías", "Cursos grabados", "Productos digitales", "Servicios", "E-commerce", "Otra cosa"];
 const FACTURACION = ["Menos de US$1.000", "US$1.000 a 3.000", "US$3.000 a 10.000", "Más de US$10.000"];
 
-type Paso = "momento" | "freno" | "detalle" | "facturacion" | "datos";
+type Paso = "momento" | "freno" | "vende" | "facturacion" | "datos";
 type Estado = "cargando" | "encuesta" | "enviando" | "error" | "agenda" | "ya";
 
 export default function Encuesta() {
@@ -44,7 +38,7 @@ export default function Encuesta() {
   }, [i, estado]);
 
   // Al que todavía no vende no se le pregunta cuánto factura.
-  const pasos: Paso[] = ["momento", "freno", "detalle", ...(r.tipo === SIN_VENTAS ? [] : (["facturacion"] as Paso[])), "datos"];
+  const pasos: Paso[] = ["momento", "freno", "vende", ...(r.tipo === SIN_VENTAS ? [] : (["facturacion"] as Paso[])), "datos"];
   const paso = pasos[i];
   const set = (k: string, v: string) => setR((x) => ({ ...x, [k]: v }));
   const falta = (...ks: string[]) => ks.some((k) => !(r[k] || "").trim());
@@ -52,9 +46,9 @@ export default function Encuesta() {
   function validar() {
     if (paso === "momento" && falta("tipo")) return "Elegí una opción.";
     if (paso === "freno" && falta("freno")) return "Elegí una opción.";
-    if (paso === "detalle" && falta("producto", "duda")) return "Completá los campos para seguir.";
+    if (paso === "vende" && falta("producto")) return "Elegí una opción.";
     if (paso === "facturacion" && falta("facturacion")) return "Elegí una opción.";
-    if (paso === "datos" && falta("nombre", "email", "instagram", "whatsapp")) return "Completá tus datos para agendar.";
+    if (paso === "datos" && falta("nombre", "whatsapp", "email")) return "Completá tus datos para agendar.";
     if (paso === "datos" && !/^\S+@\S+\.\S+$/.test(r.email.trim())) return "Revisá tu email.";
     return "";
   }
@@ -144,7 +138,7 @@ export default function Encuesta() {
         <span>
           PREGUNTA {String(i + 1).padStart(2, "0")} <small>/ {pasos.length}</small>
         </span>
-        <small>~1 min · Asesoría gratis</small>
+        <small>~30 seg · Asesoría gratis</small>
       </div>
       <div className="ap-track">
         <div style={{ width: `${((i + 1) / pasos.length) * 100}%` }} />
@@ -162,20 +156,10 @@ export default function Encuesta() {
           {radio("freno", FRENO)}
         </>
       )}
-      {paso === "detalle" && (
+      {paso === "vende" && (
         <>
-          <h3>Contame tu caso</h3>
-          {campo("producto", "¿Qué vendés o querés vender?", { maxLength: 300, placeholder: "Ej. Curso de inglés para médicos" })}
-          <label className="ap-field">
-            ¿Qué querés resolver en la llamada?
-            <textarea
-              rows={3}
-              maxLength={500}
-              value={r.duda || ""}
-              onChange={(e) => set("duda", e.target.value)}
-              placeholder="Escribí tus dudas como te salgan. Así llego preparado."
-            />
-          </label>
+          <h3>{r.tipo === SIN_VENTAS ? "¿Qué querés vender?" : "¿Qué vendés?"}</h3>
+          {radio("producto", VENDE)}
         </>
       )}
       {paso === "facturacion" && (
@@ -189,9 +173,8 @@ export default function Encuesta() {
         <>
           <h3>Último paso y elegís tu horario</h3>
           {campo("nombre", "Nombre", { maxLength: 80, autoComplete: "name" })}
-          {campo("email", "Email", { type: "email", maxLength: 120, autoComplete: "email", placeholder: "Acá te llega el link de la llamada" })}
-          {campo("instagram", "Tu Instagram", { maxLength: 60, placeholder: "@tucuenta" })}
           {campo("whatsapp", "WhatsApp (con código de país)", { maxLength: 30, inputMode: "tel", autoComplete: "tel", placeholder: "+54 9 ..." })}
+          {campo("email", "Email", { type: "email", maxLength: 120, autoComplete: "email", placeholder: "Acá te llega el link de la llamada" })}
           <input className="ap-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={r.empresa || ""} onChange={(e) => set("empresa", e.target.value)} />
           <p className="ap-hint">Uso tus datos solo para contactarte por esto.</p>
         </>

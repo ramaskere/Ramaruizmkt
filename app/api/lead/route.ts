@@ -34,9 +34,11 @@ export async function POST(req: Request) {
   if (txt(b.empresa, 10)) return Response.json({ ok: true, nivel: "ebook" }); // trampa para bots
 
   const nombre = txt(b.nombre, 80);
-  const instagram = txt(b.instagram, 60).replace(/^@?/, "@");
+  const ig = txt(b.instagram, 60).replace(/^@/, "");
+  const instagram = ig && "@" + ig;
   const whatsapp = txt(b.whatsapp, 30);
-  if (!nombre || instagram.length < 2 || !whatsapp) return Response.json({ error: "faltan datos" }, { status: 400 });
+  // La asesoría no pide Instagram: pide email.
+  if (!nombre || !whatsapp || !(b.oferta === "mentoria" ? txt(b.email, 120) : instagram)) return Response.json({ error: "faltan datos" }, { status: 400 });
 
   const facturacion = txt(b.facturacion, 40);
   const inversion = txt(b.inversion, 40);

@@ -74,7 +74,7 @@ export async function POST(req: Request) {
     nivel,
     notas: [
       oferta === "mentoria"
-        ? "LANDING MENTORÍA · pidió info"
+        ? "LANDING ASESORÍA GRATIS · pidió llamada"
         : oferta === "ebook"
           ? "LANDING GUÍA US$1 · fue al pago"
           : `APLICACIÓN · ${nivel === "servicio" ? "CALIFICADO SERVICIO" : nivel === "mentoria" ? "DERIVADO A MENTORÍA" : "DERIVADO A GUÍA"}`,
@@ -85,6 +85,7 @@ export async function POST(req: Request) {
       `Precio: ${txt(b.precio, 40)} · Cliente se queda: ${txt(b.duracion, 30)}`,
       `Factura: ${facturacion} · Ads: ${txt(b.ads, 60)}`,
       `Puede invertir en ads: ${inversion}`,
+      `Quiere resolver: ${txt(b.duda, 500)}`,
       `Meta 90 días: ${txt(b.meta, 500)}`,
       txt(b.web, 200) ? `Web: ${txt(b.web, 200)}` : "",
       rastro ? `Rastreo: ${rastro}` : "",

@@ -107,6 +107,7 @@ export default function LeadForm({ oferta, titulo, boton, destino, mensaje, yaTe
       {campo("instagram", "Tu Instagram", { required: true, maxLength: 60, placeholder: "@tucuenta" })}
       {campo("whatsapp", "WhatsApp (con código de país)", { required: true, maxLength: 30, inputMode: "tel", autoComplete: "tel", placeholder: "+54 9 ..." })}
       {oferta === "mentoria" && campo("producto", "¿Qué vendés o vas a vender?", { required: true, maxLength: 300 })}
+      {oferta === "mentoria" && campo("duda", "¿Qué querés resolver en la llamada?", { required: true, maxLength: 500, placeholder: "Ej. Hago anuncios y no me compran" })}
       <input className="ap-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={r.empresa || ""} onChange={(e) => setR((x) => ({ ...x, empresa: e.target.value }))} />
       {estado === "error" && (
         <p className="ap-err">

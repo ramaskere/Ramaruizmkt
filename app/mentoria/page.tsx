@@ -1,95 +1,110 @@
 import type { Metadata } from "next";
 import LeadForm from "../lib/lead-form";
-import { Barra, CasoTino, Checks, Lista, Pie, Pixel, Prueba, Video } from "../lib/ofertas-ui";
+import { Barra, CasoTino, Checks, Lista, Pie, Pixel, Preguntas, Prueba, Video } from "../lib/ofertas-ui";
 
-// OFERTA 2 · MENTORÍA. Promesa: en 4 semanas lanzás tus propios anuncios, con Rama al lado.
+// OFERTA 2 · ASESORÍA GRATIS. Promesa: traés tus dudas y salís con un plan listo para ejecutar.
 export const metadata: Metadata = {
-  title: "Mentoría 1 a 1: lanzá tus propios anuncios en 4 semanas · Ramaruizmkt",
+  title: "Asesoría gratis 1 a 1: salís con un plan listo para ejecutar · Ramaruizmkt",
   description:
-    "4 semanas 1 a 1 para armar tu estrategia, crear tus anuncios y lanzar tu campaña en Meta Ads sin quemar plata.",
+    "30 minutos 1 a 1 con Rama Ruiz. Traés tus dudas de anuncios, contenido y ventas, miramos tu caso y te vas con los pasos a seguir.",
 };
 
-// Video de la mentoría: ruta en /public. Vacío = no se muestra.
+// Video de la asesoría: ruta en /public. Vacío = no se muestra.
 const VIDEO = "";
 
-export default function MentoriaPage() {
+export default function AsesoriaPage() {
   return (
     <main className="ap">
       <Pixel />
-      <Barra cta="Quiero la mentoría" />
+      <Barra cta="Agendar gratis" />
 
       <section className="ap-hero">
-        <Prueba texto="Mentoría 1 a 1 con Rama Ruiz" sub="+US$700K gestionados en Meta Ads" />
+        <Prueba texto="Asesoría 1 a 1 con Rama Ruiz" sub="+US$700K gestionados en Meta Ads" />
         <h1>
-          En 4 semanas <em>lanzás tus propios anuncios</em> y aprendés a vender con Meta Ads, sin quemar plata.
+          Traé tus dudas. Salís con <em>un plan listo para ejecutar</em>.
         </h1>
         <p className="ap-sub">
-          Armamos juntos tu estrategia, tus guiones y tu campaña. Vos la lanzás y yo te acompaño semana a semana hasta
-          que sepas leer los números y decidir solo.
+          Una llamada gratis de 30 minutos, vos y yo. Miramos tu negocio, respondo tus preguntas y ordenamos qué hacer
+          primero para vender más.
         </p>
         <Video src={VIDEO} />
         <a href="#accion" className="btn btn-primary ap-big">
-          Quiero la mentoría
+          Quiero mi asesoría gratis
         </a>
       </section>
 
       <section className="ap-sec">
-        <span className="eyebrow">Cómo son las 4 semanas</span>
-        <h2>De cero a tu campaña funcionando</h2>
+        <span className="eyebrow">Por qué seguís trabado</span>
+        <h2>No te falta información. Falta que alguien mire tu caso.</h2>
+        <p className="ap-sub">
+          Viste videos, guardaste posts, quizás hiciste un curso. Uno te dice que publiques más. Otro, que hagas
+          anuncios. Otro, que cambies la oferta.
+        </p>
+        <p className="ap-sub">
+          Todos pueden tener razón, pero ninguno vio tu negocio. Por eso probás de todo un poco y seguís sin saber qué
+          es lo que te frena.
+        </p>
+      </section>
+
+      <section className="ap-sec">
+        <span className="eyebrow">Qué podés preguntarme</span>
+        <h2>Vos traés el problema. Lo vemos juntos.</h2>
+        <Checks
+          items={[
+            "“Publico todos los días y no vendo”",
+            "“Hice anuncios, perdí plata y no sé qué falló”",
+            "“Me preguntan el precio y desaparecen”",
+            "“Un mes vendo bien y al otro casi nada”",
+            "“No sé si el problema es mi oferta, mi precio o mi perfil”",
+            "“Quiero lanzar y no sé por dónde empezar”",
+          ]}
+        />
+        <p className="ap-hint ap-center ap-down">¿Lo tuyo no está en la lista? Traelo igual.</p>
+      </section>
+
+      <section className="ap-sec">
+        <span className="eyebrow">Cómo son los 30 minutos</span>
+        <h2>De la duda al plan</h2>
         <Lista
           items={[
-            { t: "Semana 1 · Diagnóstico", d: "Revisamos tu oferta, tu perfil y tu embudo. Dejamos el píxel y la cuenta listos para pautar." },
-            { t: "Semana 2 · Estructura", d: "Armamos tu estrategia de campañas, públicos y presupuesto con mi plantilla." },
-            { t: "Semana 3 · Anuncios", d: "Elegimos los ángulos, escribimos los guiones y creás tus anuncios con IA o con tu material." },
-            { t: "Semana 4 · Lanzar y optimizar", d: "Lanzás la campaña y aprendés a leer métricas: qué pausar, qué escalar y cuánto subir." },
+            { t: "Me contás dónde estás", d: "Qué vendés, cómo te llegan hoy los clientes y qué te está trabando." },
+            { t: "Encontramos el freno", d: "Miramos tu perfil, tu oferta y tus anuncios, si tenés. Te digo qué cambiaría y por qué." },
+            { t: "Respondo tus preguntas", d: "Las que traigas anotadas y las que aparezcan en el momento. Sin palabras raras." },
+            { t: "Armamos tu plan", d: "Te vas con los pasos en orden: qué hacer primero, qué después y qué dejar de hacer." },
           ]}
         />
       </section>
 
       <section className="ap-sec">
-        <span className="eyebrow">Qué incluye</span>
-        <h2>Todo lo que necesitás para hacerlo vos</h2>
-        <Checks
-          items={[
-            "4 llamadas 1 a 1 conmigo, una por semana",
-            "Revisión de tu cuenta entre llamadas, por audio o video",
-            "WhatsApp directo de lunes a viernes",
-            "Plantillas: checklist antes de pautar, estrategia de campañas, guiones y análisis de métricas",
-            "Si después querés que lo haga yo, lo que pagaste se descuenta del servicio",
-          ]}
-        />
-      </section>
-
-      <section className="ap-sec">
-        <span className="eyebrow">Para quién es</span>
-        <h2>Es para vos si...</h2>
-        <Checks
-          items={[
-            "Tenés tu curso, mentoría o programa, o estás por lanzarlo",
-            "Querés dejar de depender solo del orgánico",
-            "Preferís aprender a hacerlo antes que delegarlo",
-          ]}
-        />
-      </section>
-
-      <section className="ap-sec">
-        <span className="eyebrow">Quién te acompaña</span>
-        <h2>Lo mismo que uso con mis clientes</h2>
+        <span className="eyebrow">Con quién hablás</span>
+        <h2>Conmigo, directamente</h2>
         <CasoTino />
+      </section>
+
+      <section className="ap-sec">
+        <span className="eyebrow">Antes de agendar</span>
+        <h2>Lo que seguro te estás preguntando</h2>
+        <Preguntas
+          items={[
+            { t: "¿Por qué es gratis?", d: "Porque la mejor forma de que conozcas cómo trabajo es ayudarte con algo concreto." },
+            { t: "¿Y si nunca hice anuncios?", d: "Mejor: empezás con un plan y no a prueba y error. No necesitás saber nada técnico." },
+            { t: "¿Qué tengo que llevar?", d: "Tus dudas anotadas y tu Instagram a mano. Si ya hacés anuncios, tené abierta tu cuenta." },
+          ]}
+        />
       </section>
 
       <section id="accion" className="ap-sec">
         <LeadForm
           oferta="mentoria"
-          titulo="Dejame tus datos y te cuento cómo arrancamos"
-          boton="Quiero la mentoría"
-          mensaje="Hola Rama, soy {nombre} y quiero saber de la mentoría."
-          yaTexto="Ya tengo tus respuestas. Por el momento en que estás, la mentoría es lo que más te sirve. Escribime y te cuento cómo arrancamos."
-          yaBoton="Quiero saber de la mentoría"
-          yaAgenda="Ya tengo tus respuestas. Por el momento en que estás, la mentoría es lo que más te sirve. Elegí un horario y lo vemos en una llamada."
+          titulo="Contame qué querés resolver y elegí tu horario"
+          boton="Elegir día y hora"
+          mensaje="Hola Rama, soy {nombre} y quiero agendar la asesoría gratis."
+          yaTexto="Ya tengo tus respuestas. Por el momento en que estás, lo que más te sirve es una asesoría gratis conmigo. Escribime y elegimos el horario."
+          yaBoton="Agendar mi asesoría gratis"
+          yaAgenda="Ya tengo tus respuestas. Por el momento en que estás, lo que más te sirve es una asesoría gratis de 30 minutos conmigo. Traé tus dudas y salís con un plan."
         />
         <p className="ap-hint ap-center ap-down">
-          ¿Preferís arrancar solo? <a href="/guia">Llevate la guía por US$1</a>.
+          ¿Preferís arrancar por tu cuenta? <a href="/guia">Llevate la guía por US$1</a>.
         </p>
       </section>
 

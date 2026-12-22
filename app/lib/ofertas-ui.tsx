@@ -75,6 +75,19 @@ export function Lista({ items }: { items: { t: string; d: string }[] }) {
   );
 }
 
+export function Preguntas({ items }: { items: { t: string; d: string }[] }) {
+  return (
+    <ul className="ap-steps ap-faq">
+      {items.map((p) => (
+        <li key={p.t}>
+          <h3>{p.t}</h3>
+          <p>{p.d}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Checks({ items }: { items: string[] }) {
   return (
     <ul className="ap-checks">

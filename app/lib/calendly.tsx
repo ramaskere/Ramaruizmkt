@@ -8,19 +8,26 @@ export const CALENDLY_MENTORIA = "https://calendly.com/ramaruiz199/asesoria-1-1-
 
 export type Contacto = { nombre?: string; email?: string };
 
-// Pasa nombre y email de una landing a otra sin ponerlos en la URL (quedan solo en esta pestaña).
-const CLAVE = "rm-contacto";
-export function guardarContacto(c: Contacto) {
+// Recuerda en este navegador, por 30 días, quién ya completó una encuesta para no pedírsela otra vez.
+const CLAVE = "rm-encuesta";
+const VENCE = 30 * 24 * 3600e3;
+export function guardarEncuesta(c: Contacto & { nivel: string }) {
   try {
-    sessionStorage.setItem(CLAVE, JSON.stringify({ nombre: c.nombre, email: c.email }));
+    localStorage.setItem(CLAVE, JSON.stringify({ ...c, ts: Date.now() }));
   } catch {}
 }
-export function leerContacto(): Contacto {
+export function leerEncuesta(): (Contacto & { nivel: string }) | null {
   try {
-    return JSON.parse(sessionStorage.getItem(CLAVE) || "{}");
+    const e = JSON.parse(localStorage.getItem(CLAVE) || "null");
+    return e && Date.now() - e.ts < VENCE ? e : null;
   } catch {
-    return {};
+    return null;
   }
+}
+export function borrarEncuesta() {
+  try {
+    localStorage.removeItem(CLAVE);
+  } catch {}
 }
 
 // Link del evento con nombre, email y UTM ya cargados. El origen propio (?o=) viaja en utm_term.

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "../lib/whatsapp";
 import { rastreo, siguienteLanding } from "../lib/rastreo";
-import { Agenda, CALENDLY_SERVICIO, guardarContacto } from "../lib/calendly";
+import { Agenda, CALENDLY_SERVICIO, borrarEncuesta, guardarEncuesta, leerEncuesta } from "../lib/calendly";
 
 type Opcion = { v: string; d?: string };
 const TIPO: Opcion[] = [
@@ -35,10 +35,23 @@ export default function Quiz() {
   const [error, setError] = useState("");
   const [estado, setEstado] = useState<"idle" | "enviando" | "ok" | "error">("idle");
 
-  const caja = useRef<HTMLDivElement>(null);
   const primera = useRef(true);
+  const quieto = useRef(false); // no mover la pantalla cuando el calendario aparece al cargar
+  // Quien ya aplicó y calificó va directo al calendario.
+  const [vuelve, setVuelve] = useState(false);
+  useEffect(() => {
+    const previa = leerEncuesta();
+    if (previa?.nivel !== "servicio") return;
+    quieto.current = true;
+    setR({ nombre: previa.nombre || "", email: previa.email || "" });
+    setVuelve(true);
+    setEstado("ok");
+  }, []);
+
+  const caja = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (primera.current) return void (primera.current = false);
+    if (quieto.current) return void (quieto.current = false);
     caja.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [paso, estado]);
 
@@ -77,7 +90,7 @@ export default function Quiz() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error();
       window.fbq?.("track", "Lead", { content_name: "aplicacion" });
-      guardarContacto(r);
+      guardarEncuesta({ nombre: r.nombre, email: r.email, nivel: j.nivel });
       // Si no califica para el servicio, pasa a la landing de la oferta siguiente.
       if (j.nivel === "mentoria") return void (window.location.href = siguienteLanding("/mentoria"));
       if (j.nivel !== "servicio") return void (window.location.href = siguienteLanding("/guia"));
@@ -107,8 +120,20 @@ export default function Quiz() {
     return (
       <div className="ap-quiz ap-done" ref={caja}>
         <h2>¡Listo{nombre ? `, ${nombre}` : ""}!</h2>
-        <p>Por lo que me contaste, podemos trabajar juntos. Elegí el día y la hora de la llamada. Tus datos ya están cargados.</p>
+        <p>
+          {vuelve
+            ? "Ya tengo tus respuestas, no hace falta que las completes otra vez. Elegí el día y la hora de la llamada."
+            : "Por lo que me contaste, podemos trabajar juntos. Elegí el día y la hora de la llamada. Tus datos ya están cargados."}
+        </p>
         <Agenda url={CALENDLY_SERVICIO} contacto={{ nombre: r.nombre, email: r.email }} oferta="servicio" />
+        {vuelve && (
+          <p className="ap-hint ap-center">
+            ¿No sos {nombre || "vos"} o cambió algo?{" "}
+            <button type="button" className="ap-link" onClick={() => (borrarEncuesta(), setR({}), setVuelve(false), setEstado("idle"))}>
+              Completar la encuesta
+            </button>
+          </p>
+        )}
       </div>
     );
   }

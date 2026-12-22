@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import LeadForm from "../lib/lead-form";
+import Encuesta from "./encuesta";
 import { Barra, CasoTino, Checks, Lista, Pie, Pixel, Preguntas, Prueba, Video } from "../lib/ofertas-ui";
 
 // OFERTA 2 · ASESORÍA GRATIS. Promesa: traés tus dudas y salís con un plan listo para ejecutar.
@@ -94,15 +94,7 @@ export default function AsesoriaPage() {
       </section>
 
       <section id="accion" className="ap-sec">
-        <LeadForm
-          oferta="mentoria"
-          titulo="Contame qué querés resolver y elegí tu horario"
-          boton="Elegir día y hora"
-          mensaje="Hola Rama, soy {nombre} y quiero agendar la asesoría gratis."
-          yaTexto="Ya tengo tus respuestas. Por el momento en que estás, lo que más te sirve es una asesoría gratis conmigo. Escribime y elegimos el horario."
-          yaBoton="Agendar mi asesoría gratis"
-          yaAgenda="Ya tengo tus respuestas. Por el momento en que estás, lo que más te sirve es una asesoría gratis de 30 minutos conmigo. Traé tus dudas y salís con un plan."
-        />
+        <Encuesta />
         <p className="ap-hint ap-center ap-down">
           ¿Preferís arrancar por tu cuenta? <a href="/guia">Llevate la guía por US$1</a>.
         </p>

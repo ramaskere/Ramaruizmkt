@@ -81,7 +81,7 @@ export async function POST(req: Request) {
   const headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + PANEL_GITHUB_TOKEN };
   for (let intento = 0; intento < 4; intento++) {
     const r = await fetch(`${FILE}?t=${Date.now()}`, { headers, cache: "no-store" });
-    if (!r.ok) return Response.json({ error: "lectura" }, { status: 502 });
+    if (!r.ok) return Response.json({ error: "lectura", github: r.status }, { status: 502 });
     const j = await r.json();
     const f = JSON.parse(Buffer.from(j.content, "base64").toString("utf8"));
     const salt = unb64(f.salt);
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({ message: "Nuevo lead (formulario)", content: Buffer.from(contenido).toString("base64"), sha: j.sha }),
     });
     if (w.ok) return Response.json({ ok: true, nivel });
-    if (w.status !== 409 && w.status !== 422) return Response.json({ error: "guardado" }, { status: 502 });
+    if (w.status !== 409 && w.status !== 422) return Response.json({ error: "guardado", github: w.status }, { status: 502 });
     await new Promise((res) => setTimeout(res, 400 + Math.random() * 600));
   }
   return Response.json({ error: "conflicto" }, { status: 503 });

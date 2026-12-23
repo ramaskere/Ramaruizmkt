@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Encuesta from "./encuesta";
 import { Barra, CasoTino, Checks, Lista, Pie, Pixel, Preguntas, Prueba, Video } from "../lib/ofertas-ui";
 
-// OFERTA 2 · ASESORÍA GRATIS. Promesa: traés tus dudas y salís con un plan listo para ejecutar.
+// OFERTA 2 · ASESORÍA GRATIS. Promesa: en 30 minutos sabés qué frena tus ventas y te vas con un plan.
 export const metadata: Metadata = {
-  title: "Asesoría gratis 1 a 1: salís con un plan listo para ejecutar · Ramaruizmkt",
+  title: "Asesoría gratis 1 a 1: qué está frenando tus ventas y cómo arreglarlo · Ramaruizmkt",
   description:
     "30 minutos 1 a 1 con Rama Ruiz. Traés tus dudas de anuncios, contenido y ventas, miramos tu caso y te vas con los pasos a seguir.",
 };
@@ -21,11 +21,10 @@ export default function AsesoriaPage() {
       <section className="ap-hero">
         <Prueba texto="Asesoría 1 a 1 con Rama Ruiz" sub="+US$700K gestionados en Meta Ads" />
         <h1>
-          Traé tus dudas. Salís con <em>un plan listo para ejecutar</em>.
+          En 30 minutos te digo <em>qué está frenando tus ventas</em> y te vas con un plan para arreglarlo.
         </h1>
         <p className="ap-sub">
-          Una llamada gratis de 30 minutos, vos y yo. Miramos tu negocio, respondo tus preguntas y ordenamos qué hacer
-          primero para vender más.
+          Asesoría gratis, 1 a 1 conmigo. Traé tus dudas, miramos tu negocio y ordenamos qué hacer primero.
         </p>
         <Video src={VIDEO} />
         <a href="#accion" className="btn btn-primary ap-big">

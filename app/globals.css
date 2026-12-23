@@ -2084,3 +2084,4 @@ a {
 .ap-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-light); text-decoration: underline; cursor: pointer; }
 .ap-aviso { margin-top: -0.6rem; }
 .ap-foot { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 4rem 1rem 2rem; }
+.ap-done b { color: var(--ink); }

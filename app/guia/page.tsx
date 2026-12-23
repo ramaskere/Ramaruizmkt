@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LeadForm from "../lib/lead-form";
 import { EBOOK_NOMBRE, EBOOK_PRECIO, EBOOK_URL } from "../lib/oferta";
-import { Barra, Checks, Pie, Pixel, Prueba } from "../lib/ofertas-ui";
+import { Barra, Checks, Pie, Pixel, Prueba, QuienSoy } from "../lib/ofertas-ui";
 
 // OFERTA 3 · EBOOK US$1. Promesa: tu primera campaña de Meta Ads sin quemar plata, hoy.
 export const metadata: Metadata = {
@@ -30,8 +30,7 @@ export default function GuiaPage() {
       </section>
 
       <section className="ap-sec">
-        <span className="eyebrow">Qué vas a aprender</span>
-        <h2>Lo básico, bien hecho</h2>
+        <h2>Qué vas a aprender</h2>
         <Checks
           items={[
             "Los 10 chequeos que hago antes de poner un peso en anuncios",
@@ -41,15 +40,6 @@ export default function GuiaPage() {
             "El error que hace que la mayoría queme plata en la primera semana",
           ]}
         />
-      </section>
-
-      <section className="ap-sec">
-        <span className="eyebrow">Para quién es</span>
-        <h2>Para vos si nunca hiciste anuncios o los hiciste sin resultado</h2>
-        <p className="ap-lead">
-          Si vendés un curso, una mentoría o un servicio, y querés dejar de depender solo del orgánico, esta guía es tu
-          primer paso.
-        </p>
       </section>
 
       <section id="accion" className="ap-sec">
@@ -63,6 +53,8 @@ export default function GuiaPage() {
           yaBoton={`Quiero la guía por ${EBOOK_PRECIO}`}
         />
       </section>
+
+      <QuienSoy />
 
       <Pie />
     </main>

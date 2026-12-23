@@ -26,7 +26,7 @@ export function Barra({ cta }: { cta: string }) {
 export function Prueba({ texto, sub }: { texto: string; sub: string }) {
   return (
     <div className="ap-proof">
-      <img src="/sobre-mi/rama-tino.jpg" alt="" />
+      <img src="/sobre-mi/rama-retrato.jpg" alt="" />
       <span>
         <b>{texto}</b>
         <small>{sub}</small>
@@ -40,24 +40,26 @@ export function Video({ src }: { src: string }) {
   return <video className="ap-video" src={src} controls playsInline preload="metadata" />;
 }
 
-export function CasoTino() {
+// Presentación de Rama, con lo mismo que cuenta en su video de YouTube. Va al final de cada landing.
+export function QuienSoy() {
   return (
-    <article className="ap-case">
-      <img src="/sobre-mi/rama-tino.jpg" alt="Rama Ruiz junto a Tino Mossu" />
-      <div>
-        <h3>Tino Mossu · U del Closer</h3>
-        <p className="ap-case-n">
-          +US$400.000 <small>facturados con ads en 18 meses</small>
-        </p>
-        <p className="ap-case-n">
-          US$500.000 <small>por mes en los meses pico</small>
-        </p>
-        <p>
-          Research de ángulos, creativos en video y campañas, todo desde el mismo lugar. El evergreen nunca se apagó y
-          los lanzamientos se montaron arriba.
-        </p>
-      </div>
-    </article>
+    <section className="ap-sec">
+      <article className="ap-case">
+        <img src="/sobre-mi/rama-card.jpg" alt="Rama Ruiz explicando un embudo en una pizarra" />
+        <div>
+          <h2>Soy Rama</h2>
+          <p>Me dedico a escalar negocios digitales con anuncios.</p>
+          <p>
+            En los últimos 4 años gestioné <b>más de US$500.000 en Meta Ads</b> para mis clientes, en más de 5 nichos:
+            trading, holístico, ventas, infoproductos y afiliación.
+          </p>
+          <p>
+            Trabajé con embudos de llamada, lanzamientos, ecommerce y venta directa. Por eso, antes de tocar un anuncio,
+            miro el negocio completo.
+          </p>
+        </div>
+      </article>
+    </section>
   );
 }
 
@@ -72,19 +74,6 @@ export function Lista({ items }: { items: { t: string; d: string }[] }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-export function Preguntas({ items }: { items: { t: string; d: string }[] }) {
-  return (
-    <ul className="ap-steps ap-faq">
-      {items.map((p) => (
-        <li key={p.t}>
-          <h3>{p.t}</h3>
-          <p>{p.d}</p>
-        </li>
-      ))}
-    </ul>
   );
 }
 

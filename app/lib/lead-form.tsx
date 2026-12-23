@@ -55,13 +55,15 @@ export default function LeadForm({ oferta, titulo, boton, destino, mensaje, yaTe
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...r, oferta, ...rastreo() }),
+        signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) throw new Error();
-      window.fbq?.("track", "Lead", { content_name: oferta });
-      ir((r.nombre || "").split(" ")[0]);
     } catch {
-      setEstado("error");
+      // Con link de pago, que no se guarde el lead no puede frenar la compra.
+      if (!destino) return setEstado("error");
     }
+    window.fbq?.("track", "Lead", { content_name: oferta });
+    ir((r.nombre || "").split(" ")[0]);
   }
 
   const campo = (k: string, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (

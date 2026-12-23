@@ -193,7 +193,7 @@ export default function TiendaApple() {
             <h2>No planeé ser media buyer. Pasó, y no volví atrás.</h2>
             <div className="bio-highlights reveal">
               <span className="bio-stat">
-                <strong>+$700K</strong> gestionados en Meta Ads
+                <strong>+$500K</strong> gestionados en Meta Ads
               </span>
               <span className="bio-tag-group">
                 <span className="bio-tag">Lanzamientos</span>

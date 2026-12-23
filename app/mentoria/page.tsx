@@ -19,7 +19,7 @@ export default function AsesoriaPage() {
       <Barra cta="Agendar gratis" />
 
       <section className="ap-hero">
-        <Prueba texto="Asesoría 1 a 1 con Rama Ruiz" sub="+US$700K gestionados en Meta Ads" />
+        <Prueba texto="Asesoría 1 a 1 con Rama Ruiz" sub="+US$500K gestionados en Meta Ads" />
         <h1>
           En 30 minutos te digo <em>qué está frenando tus ventas</em> y te vas con un plan para arreglarlo.
         </h1>

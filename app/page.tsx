@@ -86,7 +86,7 @@ export default function Home() {
               </a>
             </div>
             <p className="hero-stats">
-              +US$700K gestionados en Meta Ads · Lanzamientos · Evergreen
+              +US$500K gestionados en Meta Ads · Lanzamientos · Evergreen
             </p>
           </div>
         </section>

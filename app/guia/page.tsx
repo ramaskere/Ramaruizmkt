@@ -16,7 +16,7 @@ export default function GuiaPage() {
       <Barra cta={`Quiero la guía · ${EBOOK_PRECIO}`} />
 
       <section className="ap-hero">
-        <Prueba texto={EBOOK_NOMBRE} sub="por Rama Ruiz · +US$700K gestionados en Meta Ads" />
+        <Prueba texto={EBOOK_NOMBRE} sub="por Rama Ruiz · +US$500K gestionados en Meta Ads" />
         <h1>
           Armá tu primera campaña de Meta Ads <em>sin quemar plata</em>, hoy mismo.
         </h1>

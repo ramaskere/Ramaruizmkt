@@ -22,7 +22,7 @@ export default function AplicarPage() {
       <Barra cta="Aplicar" />
 
       <section className="ap-hero">
-        <Prueba texto="+US$700K gestionados en Meta Ads" sub="para infoproductores de Latam" />
+        <Prueba texto="+US$500K gestionados en Meta Ads" sub="para infoproductores de Latam" />
         <h1>
           Te llenamos la agenda de <em>llamadas con personas listas para comprar</em> tu curso o mentoría, sin que
           escribas un solo anuncio.

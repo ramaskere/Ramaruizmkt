@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sugerirEmail } from "./lead";
 
 // Evento de Cal.com (usuario/evento). Vacío = se ofrece WhatsApp en lugar del calendario.
 export const CAL_SERVICIO = "rama-ruiz-iefkmc/asesoria-1-1-marketing";
 export const CAL_MENTORIA = "rama-ruiz-iefkmc/asesoria-1-1-marketing";
 
-export type Contacto = { nombre?: string; email?: string };
+export type Contacto = { nombre?: string; email?: string; notas?: string };
 
 // Recuerda en este navegador, por 30 días, quién ya completó una encuesta para no pedírsela otra vez.
 const CLAVE = "rm-encuesta";
@@ -36,6 +37,7 @@ function datosCal(c: Contacto) {
   const d: Record<string, string> = {};
   if (c.nombre) d.name = c.nombre.trim();
   if (c.email) d.email = c.email.trim();
+  if (c.notas) d.notes = c.notas;
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
     const v = q.get(k);
     if (v) d[k] = v;
@@ -67,10 +69,10 @@ function cal(): CalFn {
 export function Agenda({ evento, contacto, oferta }: { evento: string; contacto: Contacto; oferta: string }) {
   const caja = useRef<HTMLDivElement>(null);
   const [link, setLink] = useState("");
-  const { nombre, email } = contacto;
+  const { nombre, email, notas } = contacto;
 
   useEffect(() => {
-    const datos = datosCal({ nombre, email });
+    const datos = datosCal({ nombre, email, notas });
     setLink(`https://cal.com/${evento}?${new URLSearchParams(datos)}`);
     const el = document.createElement("div");
     caja.current!.replaceChildren(el);
@@ -83,7 +85,7 @@ export function Agenda({ evento, contacto, oferta }: { evento: string; contacto:
       C("off", { action: "bookingSuccessfulV2", callback: alAgendar });
       el.remove();
     };
-  }, [evento, nombre, email, oferta]);
+  }, [evento, nombre, email, notas, oferta]);
 
   return (
     <>
@@ -92,5 +94,20 @@ export function Agenda({ evento, contacto, oferta }: { evento: string; contacto:
         ¿No ves el calendario? <a href={link || `https://cal.com/${evento}`} target="_blank" rel="noopener">Abrilo acá</a>.
       </p>
     </>
+  );
+}
+
+// Aviso cuando el email parece mal escrito, con un botón para corregirlo.
+export function AvisoEmail({ email, corregir }: { email?: string; corregir: (v: string) => void }) {
+  const bien = sugerirEmail(email);
+  if (!bien) return null;
+  return (
+    <p className="ap-hint ap-aviso">
+      ¿Quisiste decir{" "}
+      <button type="button" className="ap-link" onClick={() => corregir(bien)}>
+        {bien}
+      </button>
+      ?
+    </p>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { whatsappLink } from "../lib/whatsapp";
 import { rastreo } from "../lib/rastreo";
-import { Agenda, CAL_MENTORIA, borrarEncuesta, guardarEncuesta, leerEncuesta, type Contacto } from "../lib/agenda";
+import { enviarLead, notasReserva, sugerirEmail } from "../lib/lead";
+import { Agenda, AvisoEmail, CAL_MENTORIA, borrarEncuesta, guardarEncuesta, leerEncuesta, type Contacto } from "../lib/agenda";
 
 const SIN_VENTAS = "Todavía no vendo";
 const MOMENTO = [SIN_VENTAS, "Vendo por orgánico o recomendación", "Ya hago anuncios"];
@@ -12,7 +12,7 @@ const VENDE = ["Mentorías o asesorías", "Cursos grabados", "Productos digitale
 const FACTURACION = ["Menos de US$1.000", "US$1.000 a 3.000", "US$3.000 a 10.000", "Más de US$10.000"];
 
 type Paso = "momento" | "freno" | "vende" | "facturacion" | "datos";
-type Estado = "cargando" | "encuesta" | "enviando" | "error" | "agenda" | "ya";
+type Estado = "cargando" | "encuesta" | "enviando" | "agenda" | "ya";
 
 export default function Encuesta() {
   const [estado, setEstado] = useState<Estado>("cargando");
@@ -22,6 +22,7 @@ export default function Encuesta() {
   const [error, setError] = useState("");
   const caja = useRef<HTMLDivElement>(null);
   const mover = useRef(false);
+  const avisado = useRef(""); // email por el que ya se avisó: si insiste, se acepta
 
   // Quien ya completó una encuesta (acá o en /aplicar) va directo al calendario.
   useEffect(() => {
@@ -50,6 +51,10 @@ export default function Encuesta() {
     if (paso === "facturacion" && falta("facturacion")) return "Elegí una opción.";
     if (paso === "datos" && falta("nombre", "whatsapp", "email")) return "Completá tus datos para agendar.";
     if (paso === "datos" && !/^\S+@\S+\.\S+$/.test(r.email.trim())) return "Revisá tu email.";
+    if (paso === "datos" && sugerirEmail(r.email) && avisado.current !== r.email) {
+      avisado.current = r.email;
+      return "Revisá tu email. Si está bien, tocá el botón otra vez.";
+    }
     return "";
   }
 
@@ -62,21 +67,14 @@ export default function Encuesta() {
       return setI(i + 1);
     }
     setEstado("enviando");
-    try {
-      const res = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...r, facturacion: r.tipo === SIN_VENTAS ? "" : r.facturacion, oferta: "mentoria", ...rastreo() }),
-      });
-      if (!res.ok) throw new Error();
-      window.fbq?.("track", "Lead", { content_name: "mentoria" });
-      guardarEncuesta({ nombre: r.nombre, email: r.email, nivel: "mentoria" });
-      setContacto({ nombre: r.nombre, email: r.email });
-      mover.current = true;
-      setEstado("agenda");
-    } catch {
-      setEstado("error");
-    }
+    const datos = { ...r, facturacion: r.tipo === SIN_VENTAS ? "" : r.facturacion, oferta: "mentoria" };
+    const c = { nombre: r.nombre, email: r.email, notas: notasReserva(datos) };
+    await enviarLead({ ...datos, ...rastreo() });
+    window.fbq?.("track", "Lead", { content_name: "mentoria" });
+    guardarEncuesta({ ...c, nivel: "mentoria" });
+    setContacto(c);
+    mover.current = true;
+    setEstado("agenda");
   }
 
   function deNuevo() {
@@ -175,17 +173,13 @@ export default function Encuesta() {
           {campo("nombre", "Nombre", { maxLength: 80, autoComplete: "name" })}
           {campo("whatsapp", "WhatsApp (con código de país)", { maxLength: 30, inputMode: "tel", autoComplete: "tel", placeholder: "+54 9 ..." })}
           {campo("email", "Email", { type: "email", maxLength: 120, autoComplete: "email", placeholder: "Acá te llega el link de la llamada" })}
+          <AvisoEmail email={r.email} corregir={(v) => (set("email", v), setError(""))} />
           <input className="ap-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={r.empresa || ""} onChange={(e) => set("empresa", e.target.value)} />
           <p className="ap-hint">Uso tus datos solo para contactarte por esto.</p>
         </>
       )}
 
       {error && <p className="ap-err">{error}</p>}
-      {estado === "error" && (
-        <p className="ap-err">
-          No se pudo enviar. Probá de nuevo o <a href={whatsappLink("Hola Rama, quiero agendar la asesoría gratis.")}>escribime por WhatsApp</a>.
-        </p>
-      )}
 
       <div className="ap-nav">
         <button type="button" className="ap-back" disabled={i === 0} onClick={() => (setError(""), setI(i - 1))}>

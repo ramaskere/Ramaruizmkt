@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "../lib/whatsapp";
 import { rastreo, siguienteLanding } from "../lib/rastreo";
-import { Agenda, CAL_SERVICIO, borrarEncuesta, guardarEncuesta, leerEncuesta } from "../lib/agenda";
+import { enviarLead, notasReserva, sugerirEmail } from "../lib/lead";
+import { Agenda, AvisoEmail, CAL_SERVICIO, borrarEncuesta, guardarEncuesta, leerEncuesta } from "../lib/agenda";
 
 type Opcion = { v: string; d?: string };
 const TIPO: Opcion[] = [
@@ -33,8 +34,9 @@ export default function Quiz() {
   const [pMin, setPMin] = useState(3);
   const [pMax, setPMax] = useState(7);
   const [error, setError] = useState("");
-  const [estado, setEstado] = useState<"idle" | "enviando" | "ok" | "error">("idle");
+  const [estado, setEstado] = useState<"idle" | "enviando" | "ok">("idle");
 
+  const avisado = useRef(""); // email por el que ya se avisó: si insiste, se acepta
   const primera = useRef(true);
   const quieto = useRef(false); // no mover la pantalla cuando el calendario aparece al cargar
   // Quien ya aplicó y calificó va directo al calendario.
@@ -43,7 +45,7 @@ export default function Quiz() {
     const previa = leerEncuesta();
     if (previa?.nivel !== "servicio") return;
     quieto.current = true;
-    setR({ nombre: previa.nombre || "", email: previa.email || "" });
+    setR({ nombre: previa.nombre || "", email: previa.email || "", notas: previa.notas || "" });
     setVuelve(true);
     setEstado("ok");
   }, []);
@@ -66,6 +68,10 @@ export default function Quiz() {
     if (paso === 5 && falta("inversion", "meta")) return "Completá los campos para seguir.";
     if (paso === 6 && falta("nombre", "email", "instagram", "whatsapp")) return "Completá tus datos para que te contacte.";
     if (paso === 6 && !/^\S+@\S+\.\S+$/.test(r.email.trim())) return "Revisá tu email.";
+    if (paso === 6 && sugerirEmail(r.email) && avisado.current !== r.email) {
+      avisado.current = r.email;
+      return "Revisá tu email. Si está bien, tocá el botón otra vez.";
+    }
     return "";
   }
 
@@ -75,29 +81,16 @@ export default function Quiz() {
     if (e) return;
     if (paso < TOTAL) return setPaso(paso + 1);
     setEstado("enviando");
-    try {
-      const res = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...r,
-          productos: productos.join(", "),
-          precio: `${precio(pMin)} a ${precio(pMax)}`,
-          oferta: "servicio",
-          ...rastreo(),
-        }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error();
-      window.fbq?.("track", "Lead", { content_name: "aplicacion" });
-      guardarEncuesta({ nombre: r.nombre, email: r.email, nivel: j.nivel });
-      // Si no califica para el servicio, pasa a la landing de la oferta siguiente.
-      if (j.nivel === "mentoria") return void (window.location.href = siguienteLanding("/mentoria"));
-      if (j.nivel !== "servicio") return void (window.location.href = siguienteLanding("/guia"));
-      setEstado("ok");
-    } catch {
-      setEstado("error");
-    }
+    const datos = { ...r, productos: productos.join(", "), precio: `${precio(pMin)} a ${precio(pMax)}`, oferta: "servicio" };
+    const notas = notasReserva(datos);
+    const nivel = await enviarLead({ ...datos, ...rastreo() });
+    window.fbq?.("track", "Lead", { content_name: "aplicacion" });
+    guardarEncuesta({ nombre: r.nombre, email: r.email, notas, nivel });
+    // Si no califica para el servicio, pasa a la landing de la oferta siguiente.
+    if (nivel === "mentoria") return void (window.location.href = siguienteLanding("/mentoria"));
+    if (nivel !== "servicio") return void (window.location.href = siguienteLanding("/guia"));
+    set("notas", notas);
+    setEstado("ok");
   }
 
   const Radio = ({ k, ops }: { k: string; ops: Opcion[] | string[] }) => (
@@ -125,7 +118,7 @@ export default function Quiz() {
             ? "Ya tengo tus respuestas, no hace falta que las completes otra vez. Elegí el día y la hora de la llamada."
             : "Por lo que me contaste, podemos trabajar juntos. Elegí el día y la hora de la llamada. Tus datos ya están cargados."}
         </p>
-        <Agenda evento={CAL_SERVICIO} contacto={{ nombre: r.nombre, email: r.email }} oferta="servicio" />
+        <Agenda evento={CAL_SERVICIO} contacto={{ nombre: r.nombre, email: r.email, notas: r.notas }} oferta="servicio" />
         {vuelve && (
           <p className="ap-hint ap-center">
             ¿No sos {nombre || "vos"} o cambió algo?{" "}
@@ -265,6 +258,7 @@ export default function Quiz() {
             Email
             <input type="email" maxLength={120} autoComplete="email" placeholder="Acá te llega el link de la llamada" value={r.email || ""} onChange={(e) => set("email", e.target.value)} />
           </label>
+          <AvisoEmail email={r.email} corregir={(v) => (set("email", v), setError(""))} />
           <label className="ap-field">
             Tu Instagram
             <input maxLength={60} placeholder="@tucuenta" value={r.instagram || ""} onChange={(e) => set("instagram", e.target.value)} />
@@ -283,11 +277,6 @@ export default function Quiz() {
       )}
 
       {error && <p className="ap-err">{error}</p>}
-      {estado === "error" && (
-        <p className="ap-err">
-          No se pudo enviar. Probá de nuevo o <a href={whatsappLink("Hola Rama, quiero aplicar.")}>escribime por WhatsApp</a>.
-        </p>
-      )}
 
       <div className="ap-nav">
         <button type="button" className="ap-back" disabled={paso === 1} onClick={() => (setError(""), setPaso(paso - 1))}>

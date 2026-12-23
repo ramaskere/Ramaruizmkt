@@ -1,5 +1,7 @@
+import { nivelDe, respuestas } from "../../lib/lead";
+
 // Recibe los formularios de /aplicar, /mentoria y /guia y lo guarda como lead en el panel (datos.enc.json de panel-ramamkr),
-// con el mismo cifrado que usa el panel. Variables en Vercel (las carga Rama): DATA_PASS, PANEL_GITHUB_TOKEN.
+// con el mismo cifrado que usa el panel. Variables en Netlify (las carga Rama): DATA_PASS, PANEL_GITHUB_TOKEN.
 const REPO = process.env.PANEL_REPO || "ramaskere/panel-ramamkr";
 const FILE = `https://api.github.com/repos/${REPO}/contents/datos.enc.json`;
 
@@ -40,19 +42,8 @@ export async function POST(req: Request) {
   // La asesoría no pide Instagram: pide email.
   if (!nombre || !whatsapp || !(b.oferta === "mentoria" ? txt(b.email, 120) : instagram)) return Response.json({ error: "faltan datos" }, { status: 400 });
 
-  const facturacion = txt(b.facturacion, 40);
-  const inversion = txt(b.inversion, 40);
-  const tipo = txt(b.tipo, 60);
-  // Servicio: ya vende, factura +US$1K y puede invertir +US$300 en ads. Mentoría: tiene o está por lanzar su producto. Ebook: el resto.
-  const propio = tipo === "Tengo mi propio infoproducto";
   const oferta = txt(b.oferta, 20);
-  const nivel = oferta === "mentoria" || oferta === "ebook"
-    ? oferta
-    : propio && !inversion.startsWith("Menos") && !facturacion.startsWith("Menos")
-    ? "servicio"
-    : propio || tipo === "Estoy por lanzar"
-      ? "mentoria"
-      : "ebook";
+  const nivel = nivelDe(b);
   const calificado = nivel === "servicio";
 
   // Origen: ?o=post:ID | rec:ID | camp:ID se conecta con el panel. Cualquier otra cosa queda en notas.
@@ -80,20 +71,10 @@ export async function POST(req: Request) {
         : oferta === "ebook"
           ? "LANDING GUÍA US$1 · fue al pago"
           : `APLICACIÓN · ${nivel === "servicio" ? "CALIFICADO SERVICIO" : nivel === "mentoria" ? "DERIVADO A MENTORÍA" : "DERIVADO A GUÍA"}`,
-      `WhatsApp: ${whatsapp}`,
-      `Email: ${txt(b.email, 120)}`,
-      `Perfil: ${tipo}`,
-      `Vende: ${[txt(b.productos, 120), txt(b.producto, 500)].filter(Boolean).join(". ")}`,
-      `Precio: ${txt(b.precio, 40)} · Cliente se queda: ${txt(b.duracion, 30)}`,
-      [facturacion && `Factura: ${facturacion}`, txt(b.ads, 60) && `Ads: ${txt(b.ads, 60)}`].filter(Boolean).join(" · "),
-      `Lo que lo frena: ${txt(b.freno, 60)}`,
-      `Puede invertir en ads: ${inversion}`,
-      `Quiere resolver: ${txt(b.duda, 500)}`,
-      `Meta 90 días: ${txt(b.meta, 500)}`,
-      txt(b.web, 200) ? `Web: ${txt(b.web, 200)}` : "",
+      ...respuestas(b),
       rastro ? `Rastreo: ${rastro}` : "",
     ]
-      .filter((l) => l && !/:\s*$/.test(l)) // saca las líneas sin respuesta
+      .filter(Boolean)
       .join("\n"),
   };
 

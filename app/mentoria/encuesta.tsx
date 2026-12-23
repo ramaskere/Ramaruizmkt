@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "../lib/whatsapp";
 import { rastreo } from "../lib/rastreo";
-import { Agenda, CALENDLY_MENTORIA, borrarEncuesta, guardarEncuesta, leerEncuesta, type Contacto } from "../lib/calendly";
+import { Agenda, CAL_MENTORIA, borrarEncuesta, guardarEncuesta, leerEncuesta, type Contacto } from "../lib/agenda";
 
 const SIN_VENTAS = "Todavía no vendo";
 const MOMENTO = [SIN_VENTAS, "Vendo por orgánico o recomendación", "Ya hago anuncios"];
@@ -103,7 +103,7 @@ export default function Encuesta() {
             ? "Tus datos ya están cargados. Solo te falta elegir el horario."
             : "Ya tengo tus respuestas, no hace falta que las completes otra vez. Elegí un horario, traé tus dudas y salís con un plan."}
         </p>
-        <Agenda url={CALENDLY_MENTORIA} contacto={contacto} oferta="mentoria" />
+        <Agenda evento={CAL_MENTORIA} contacto={contacto} oferta="mentoria" />
         {estado === "ya" && (
           <p className="ap-hint ap-center">
             {nombre ? `¿No sos ${nombre} o cambió algo? ` : "¿Todavía no la completaste? "}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "../lib/whatsapp";
 import { rastreo, siguienteLanding } from "../lib/rastreo";
-import { Agenda, CALENDLY_SERVICIO, borrarEncuesta, guardarEncuesta, leerEncuesta } from "../lib/calendly";
+import { Agenda, CAL_SERVICIO, borrarEncuesta, guardarEncuesta, leerEncuesta } from "../lib/agenda";
 
 type Opcion = { v: string; d?: string };
 const TIPO: Opcion[] = [
@@ -116,7 +116,7 @@ export default function Quiz() {
 
   const nombre = (r.nombre || "").split(" ")[0];
 
-  if (estado === "ok" && CALENDLY_SERVICIO) {
+  if (estado === "ok" && CAL_SERVICIO) {
     return (
       <div className="ap-quiz ap-done" ref={caja}>
         <h2>¡Listo{nombre ? `, ${nombre}` : ""}!</h2>
@@ -125,7 +125,7 @@ export default function Quiz() {
             ? "Ya tengo tus respuestas, no hace falta que las completes otra vez. Elegí el día y la hora de la llamada."
             : "Por lo que me contaste, podemos trabajar juntos. Elegí el día y la hora de la llamada. Tus datos ya están cargados."}
         </p>
-        <Agenda url={CALENDLY_SERVICIO} contacto={{ nombre: r.nombre, email: r.email }} oferta="servicio" />
+        <Agenda evento={CAL_SERVICIO} contacto={{ nombre: r.nombre, email: r.email }} oferta="servicio" />
         {vuelve && (
           <p className="ap-hint ap-center">
             ¿No sos {nombre || "vos"} o cambió algo?{" "}
